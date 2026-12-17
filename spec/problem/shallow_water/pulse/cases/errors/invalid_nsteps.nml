@@ -1,0 +1,6 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  nsteps = 0
+  output_path = 'invalid_nsteps.nc'
+/

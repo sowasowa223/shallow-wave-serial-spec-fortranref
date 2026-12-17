@@ -1,0 +1,20 @@
+# Implementation target (spec/CONVENTIONS.md §2). Carries no physics.
+target_id: fortran_cpu_serial
+target_version: "0.2.0"
+language: fortran
+language_standard: f2008
+precision: {real: float64}
+compiler:
+  name: gfortran
+  minimum_version: "9"
+  flags: ["-std=f2008", "-O2", "-fimplicit-none", "-Wall", "-Wextra", "-fcheck=bounds"]
+  # -ffast-math, -Ofast and other value-changing flags are forbidden: the golden values assume IEEE double arithmetic.
+  forbidden_flags: ["-ffast-math", "-Ofast", "-fopenmp", "-fcoarray"]
+libraries:
+  - {id: netcdf_fortran, discovery: "nf-config --fflags / nf-config --flibs", api: "netcdf (nf90_*)"}
+parallelism: none        # one process, one thread; no MPI, no OpenMP
+layout:
+  sources: src/          # one module per component (<spec_id>_mod), the problem driver, the main program
+  tests: tests/          # component tests and the pulse test runner
+  build: Makefile        # targets: all (builds ./pulse), test (runs every tests.md), clean
+executable: pulse

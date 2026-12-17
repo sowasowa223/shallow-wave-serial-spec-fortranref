@@ -1,0 +1,7 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  dt = -1200.0
+  nsteps = 1
+  output_path = 'invalid_dt.nc'
+/

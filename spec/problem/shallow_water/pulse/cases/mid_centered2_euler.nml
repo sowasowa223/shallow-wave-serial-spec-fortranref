@@ -1,0 +1,8 @@
+&pulse_config
+  profile_id = 'centered2_euler'
+  profile_version = '0.2.0'
+  nx = 24
+  ny = 22
+  nsteps = 12
+  output_path = 'mid_centered2_euler.nc'
+/

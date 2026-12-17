@@ -1,0 +1,19 @@
+&pulse_config
+  profile_id = 'centered2_euler'
+  profile_version = '0.2.0'
+  nx = 42
+  ny = 42
+  dx = 100000.0
+  dy = 100000.0
+  dt = 1200.0
+  nsteps = 600
+  depth_ref = 0.6
+  gravity = 9.80665
+  nu = 0.0002
+  f_cor = 7.29e-05
+  x_c = 2000000.0
+  y_c = 2000000.0
+  radius = 400000.0
+  amplitude = 0.1
+  output_path = 'OUTPUT.nc'
+/

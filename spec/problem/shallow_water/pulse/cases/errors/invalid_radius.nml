@@ -1,0 +1,7 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  radius = 0.0
+  nsteps = 1
+  output_path = 'invalid_radius.nc'
+/

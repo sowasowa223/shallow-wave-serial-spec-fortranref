@@ -1,0 +1,10 @@
+spec_id: centered2_euler
+spec_kind: profile
+spec_version: "0.2.0"
+dependencies:
+  components:
+    - {role: rhs, component_id: primitive_rhs, version_constraint: ">=0.2.0 <0.3.0"}
+    - {role: boundary, component_id: periodic, version_constraint: ">=0.2.0 <0.3.0"}
+    - {role: space, component_id: centered2, version_constraint: ">=0.2.0 <0.3.0"}
+    - {role: time, component_id: euler, version_constraint: ">=0.2.0 <0.3.0"}
+  profiles: []

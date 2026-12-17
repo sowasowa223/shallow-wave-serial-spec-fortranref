@@ -1,0 +1,57 @@
+catalog_version: "0.3.0"
+updated_at: "2026-12-17"
+conventions: spec/CONVENTIONS.md
+specs:
+  - spec_kind: component
+    spec_id: periodic
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/periodic/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/periodic/tests.md
+    deps_path: spec/component/dynamics/shallow_water/periodic/deps.yaml
+  - spec_kind: component
+    spec_id: centered2
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/centered2/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/centered2/tests.md
+    deps_path: spec/component/dynamics/shallow_water/centered2/deps.yaml
+  - spec_kind: component
+    spec_id: primitive_rhs
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/primitive_rhs/tests.md
+    deps_path: spec/component/dynamics/shallow_water/primitive_rhs/deps.yaml
+  - spec_kind: component
+    spec_id: euler
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/euler/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/euler/tests.md
+    deps_path: spec/component/dynamics/shallow_water/euler/deps.yaml
+  - spec_kind: component
+    spec_id: vorticity
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/vorticity/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/vorticity/tests.md
+    deps_path: spec/component/dynamics/shallow_water/vorticity/deps.yaml
+  - spec_kind: profile
+    spec_id: centered2_euler
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.md
+    deps_path: spec/profile/dynamics/shallow_water/centered2_euler/deps.yaml
+  - spec_kind: problem
+    spec_id: pulse
+    spec_version: "0.3.0"
+    status: controlled_draft
+    controlled_spec_path: spec/problem/shallow_water/pulse/controlled_spec.md
+    tests_path: spec/problem/shallow_water/pulse/tests.md
+    deps_path: spec/problem/shallow_water/pulse/deps.yaml
+    default_config: spec/problem/shallow_water/pulse/pulse.nml
+targets:
+  - target_id: fortran_cpu_serial
+    target_version: "0.2.0"
+    path: spec/targets/fortran_cpu_serial.yaml

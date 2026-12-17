@@ -1,0 +1,7 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  nsteps = 1
+  unknown_variable = 1
+  output_path = 'read_error.nc'
+/

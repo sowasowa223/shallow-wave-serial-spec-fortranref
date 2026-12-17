@@ -1,0 +1,7 @@
+&pulse_config
+  profile_id = 'centered4_euler'
+  nx = 4
+  ny = 3
+  nsteps = 1
+  output_path = 'unknown_profile.nc'
+/

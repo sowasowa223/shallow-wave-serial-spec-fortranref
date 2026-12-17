@@ -1,0 +1,7 @@
+&pulse_config
+  profile_version = '0.1.0'
+  nx = 4
+  ny = 3
+  nsteps = 1
+  output_path = 'version_mismatch.nc'
+/

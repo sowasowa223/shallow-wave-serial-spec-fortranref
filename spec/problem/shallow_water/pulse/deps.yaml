@@ -1,0 +1,10 @@
+spec_id: pulse
+spec_kind: problem
+spec_version: "0.3.0"
+dependencies:
+  profiles:
+    # Default selection; the run-time configuration (controlled_spec.md §5) may select another listed profile.
+    - {profile_id: centered2_euler, version_constraint: ">=0.2.0 <0.3.0", default: true}
+  components:
+    # Used by every profile; not selected by a profile.
+    - {role: diagnostic, component_id: vorticity, version_constraint: ">=0.2.0 <0.3.0"}

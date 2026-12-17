@@ -1,0 +1,7 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  nu = -0.0001
+  nsteps = 1
+  output_path = 'invalid_nu.nc'
+/

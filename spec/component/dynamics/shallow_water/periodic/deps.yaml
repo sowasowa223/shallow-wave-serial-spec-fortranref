@@ -1,0 +1,6 @@
+spec_id: periodic
+spec_kind: component
+spec_version: "0.2.0"
+dependencies:
+  components: []
+  profiles: []
