@@ -2,7 +2,7 @@
 
 [日本語](CONVENTIONS.ja.md) · English
 
-`spec_version=0.2.0`
+`spec_version=0.2.1`
 
 This document fixes the rules every `controlled_spec.md`, `tests.md` and `deps.yaml` of this repository follows. A spec that contradicts it is wrong; an implementer who finds a contradiction reports it instead of choosing.
 
@@ -43,7 +43,7 @@ Each component's §5.1 contains a YAML block in the language-neutral vocabulary 
 - `procedures`: each with `kind` (`subroutine`), `name` and `args`.
 - each argument: `name`, `rank` (0 for a scalar), `intent` (`in` / `out`), `spec.type` (`real` / `integer` / `logical`), `spec.kind` (`dp` for reals; integers and logicals take the default kind) and, for an array, `dims` (one extent expression per dimension).
 
-The procedure name is `<spec_id>__<operation>`. The generated source must publish exactly these names, with exactly these argument names, order, types, ranks, shapes and intents, and must add no procedure prefix the block does not declare. The Fortran binding is: `integer, parameter :: dp = real64` from `iso_fortran_env`; `real(dp)` for `real`/`dp`; explicit-shape dummy arrays with the listed `dims`; default `integer` and `logical`; one module per component named `<spec_id>_mod`.
+The procedure name is `<spec_id>__<operation>`. The generated source must publish exactly these names, with exactly these argument names, order, types, ranks, shapes and intents, and must add no procedure prefix the block does not declare. The Fortran binding is: `integer, parameter :: dp = real64` from `iso_fortran_env`; `real(dp)` for `real`/`dp`; explicit-shape dummy arrays with the listed `dims`; default `integer` and `logical`; one module per component named `<spec_id>_mod`, which publishes exactly the procedures of its block and the constants of its `module_parameters` (such as `dp`), and no other name.
 
 Every operation has a final `logical, intent(out) :: guard_pass`. It is `.true.` when the inputs satisfy the component's §4 and `.false.` otherwise. When it is `.false.`, the operation returns without stopping the program and the values of its other `intent(out)` arguments are unspecified. No operation prints, reads files, keeps state between calls, or modifies an `intent(in)` argument.
 

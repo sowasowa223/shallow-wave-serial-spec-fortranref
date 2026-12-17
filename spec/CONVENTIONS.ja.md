@@ -2,7 +2,7 @@
 
 日本語 · [English](CONVENTIONS.md)
 
-`spec_version=0.2.0`
+`spec_version=0.2.1`
 
 この文書は、本リポジトリのすべての `controlled_spec.md`、`tests.md` および `deps.yaml` が従う規則を定める。これに矛盾する仕様は誤りである。矛盾を見つけた実装者は、いずれかを選ぶのではなく、それを報告する。
 
@@ -43,7 +43,7 @@
 - `procedures`:それぞれ `kind`(`subroutine`)、`name` および `args` をもつ。
 - 各引数:`name`、`rank`(スカラーは 0)、`intent`(`in` / `out`)、`spec.type`(`real` / `integer` / `logical`)、`spec.kind`(実数は `dp`。整数と論理型は既定の種別をとる)、および配列の場合は `dims`(次元ごとに一つの寸法式)。
 
-手続き名は `<spec_id>__<operation>` である。生成されるソースは、まさにこれらの名前を、まさにこれらの引数名、順序、型、ランク、形状および intent で公開しなければならず、ブロックが宣言していない手続き接頭辞を付け加えてはならない。Fortran の束縛は次のとおりである:`iso_fortran_env` からの `integer, parameter :: dp = real64`。`real`/`dp` には `real(dp)`。列挙された `dims` をもつ明示形状の仮引数配列。既定の `integer` と `logical`。部品ごとに `<spec_id>_mod` という名前の一つのモジュール。
+手続き名は `<spec_id>__<operation>` である。生成されるソースは、まさにこれらの名前を、まさにこれらの引数名、順序、型、ランク、形状および intent で公開しなければならず、ブロックが宣言していない手続き接頭辞を付け加えてはならない。Fortran の束縛は次のとおりである:`iso_fortran_env` からの `integer, parameter :: dp = real64`。`real`/`dp` には `real(dp)`。列挙された `dims` をもつ明示形状の仮引数配列。既定の `integer` と `logical`。部品ごとに `<spec_id>_mod` という名前の一つのモジュール。このモジュールは、ブロックの手続きとその `module_parameters` の定数(`dp` など)のみを公開し、他の名前は公開しない。
 
 すべての演算は最後の引数として `logical, intent(out) :: guard_pass` をもつ。これは、入力が部品の §4 を満たすとき `.true.`、そうでないとき `.false.` である。`.false.` のとき、演算はプログラムを停止させずに戻り、他の `intent(out)` 引数の値は未規定である。いかなる演算も、出力の印字、ファイルの読み込み、呼び出し間での状態の保持、`intent(in)` 引数の変更を行わない。
 

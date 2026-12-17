@@ -1,0 +1,7 @@
+&pulse_config
+  nx = 4
+  ny = 3
+  f_cor = NaN
+  nsteps = 1
+  output_path = 'invalid_f_cor.nc'
+/

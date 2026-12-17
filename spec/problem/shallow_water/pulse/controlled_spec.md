@@ -4,7 +4,7 @@
 
 ## 0. Meta information
 - `spec_id`: `pulse`
-- `spec_version`: `0.3.0`
+- `spec_version`: `0.4.0`
 - `status`: `controlled_draft`
 - `spec_kind`: `problem`
 - `domain`: `dynamics`
@@ -48,6 +48,7 @@ The executable is invoked as `pulse [config_path]`.
 - With no argument it reads no file and runs the baseline: every variable takes its default below.
 - With one argument it reads the Fortran namelist group `&pulse_config` from that file. A variable absent from the group keeps its default.
 - More than one argument is the error `usage`.
+- The file must contain the group `&pulse_config`. A file without it (for example an empty file, or one holding only another group) is the error `config_read_error`, as is a file that exists but cannot be opened for reading.
 
 | variable | type | default | constraint |
 |---|---|---|---|
@@ -60,11 +61,13 @@ The executable is invoked as `pulse [config_path]`.
 | `depth_ref` (`H`) | real(dp) [m] | `0.6` | `> 0` |
 | `gravity` (`g`) | real(dp) [m/s²] | `9.80665` | `> 0` |
 | `nu` (`ν`) | real(dp) [m²/s] | `0.0002` | `>= 0` |
-| `f_cor` (`f`) | real(dp) [1/s] | `7.29e-5` | any |
-| `x_c`, `y_c` | real(dp) [m] | `2000000.0`, `2000000.0` | any |
+| `f_cor` (`f`) | real(dp) [1/s] | `7.29e-5` | finite |
+| `x_c`, `y_c` | real(dp) [m] | `2000000.0`, `2000000.0` | finite |
 | `radius` | real(dp) [m] | `400000.0` | `> 0` |
-| `amplitude` | real(dp) [m] | `0.1` | any |
+| `amplitude` | real(dp) [m] | `0.1` | finite |
 | `output_path` | character(len=256) | `'OUTPUT.nc'` | — |
+
+A constraint on a real variable holds only for a finite value that satisfies it: NaN and ±Infinity fail every constraint of this table (this matches `primitive_rhs` §4, which requires finite parameters). The constraints are checked in the order of the rows of this table, and the first variable that fails is the one reported by `invalid_parameter` (§9).
 
 `f_cor = 7.29e-5` is the value `2 Ω sin(π/6)` with `Ω = 7.29e-5 s⁻¹`, written as the decimal literal so that every implementation uses the same double. [pulse.nml](pulse.nml) lists the defaults explicitly; running it is identical to running with no argument.
 
@@ -78,10 +81,12 @@ with `A = amplitude`, `R = radius`, and `cos` of an argument in radians. Two pro
 - **The bump is discontinuous at `r = 1`**: it falls from `cos²(1) ≈ 0.292` of the peak to `0`. This reproduces the original model; it is not `cos²(π r / 2)`.
 - **The distance `|z - z_c|` is not periodic.** When the bump reaches the first or last cell of a direction (for example `|(nx-1) dx - x_c| < R`), it is cut by the domain edge and the field jumps across the periodic seam. This happens in the `mid` test case (`nx = 24`: the last column has `r = 0.75`, the first `r = 5`) and is intended. The initial state is not wrapped.
 
+In double precision, in this order: `r = abs(z - z_c) / R`; `c = cos(r)`; `B = c * c` if `r < 1`, otherwise `B = 0`; then `h = A * (B(x; x_c) * B(y; y_c))`.
+
 The initial state is not written to the output.
 
 ## 7. Integration algorithm and traceability
-Initialization, in this order: parse the command line; read the configuration; resolve and check the profile; check the parameters of §5 (all errors of §9 are detected here, before the output file is created); compute the neighbor tables; set the initial state; create the output file (§8).
+Initialization, in this order: parse the command line; read the configuration; resolve and check the profile; check the parameters of §5 (all errors of §9 are detected here, before the output file is created); compute the neighbor tables; set the initial state; create the output file (§8). `periodic__neighbors` accepts every grid that passes §5; should it nevertheless return `guard_pass` false, that is the error `component_guard_failed`, detected before the output file is created.
 
 Right-hand side of a stage state `Q = (h, u, v)`: `ah = A(h)`, `au = A(u)`, `av = A(v)` with the selected space component, each called with the `u`, `v` of `Q`; then `primitive_rhs__evaluate(Q, ah, au, av)`.
 
@@ -92,7 +97,7 @@ The output carries, as global attributes, the problem, the selected profile and 
 ## 8. Output file
 `output_path` is created (replacing an existing file) in the NetCDF classic format (CDF-1, as `nf90_create(path, NF90_CLOBBER, ...)` creates it).
 
-Dimensions, in this definition order: `time` (unlimited), `y` = `ny`, `x` = `nx`.
+Dimensions, in this definition order: `time` (unlimited), `y` = `ny`, `x` = `nx`. The order in which variables and attributes are defined is not specified.
 
 | variable | dimensions (CDL order) | type | `units` | `long_name` |
 |---|---|---|---|---|
@@ -114,17 +119,21 @@ Global attributes:
 Each record is written after its step completes and the file is synchronized (`nf90_sync`) after each record, so that a run that stops early leaves every completed record readable. The file is closed at the end of the run. Records hold exactly `nsteps` entries.
 
 ## 9. Errors and exit status
-On an error the program writes one line `pulse: error: <code>: <detail>` to standard error and ends with a nonzero exit status. Every error except `component_guard_failed` and `output_error` is detected before the output file is created; in those cases `output_path` is neither created nor modified. Codes, checked in this order:
+On an error the program writes one line `pulse: error: <code>: <detail>` to standard error and ends with a nonzero exit status. Every error except `component_guard_failed` and `output_error` is detected before the output file is created; in those cases `output_path` is neither created nor modified.
+
+The line is the only output on standard error. Fortran `STOP` and `ERROR STOP` may write text of their own there (gfortran does), so an implementation may end the program by other means, for example by calling the C library function `exit` with a nonzero status through `ISO_C_BINDING` (`bind(C, name="exit")`), which is Fortran 2008 interoperability and allowed by the target.
+
+Codes, checked in this order:
 
 | code | condition |
 |---|---|
 | `usage` | more than one command-line argument |
 | `config_not_found` | `config_path` does not exist |
-| `config_read_error` | the namelist cannot be read (syntax error, unknown variable, wrong type) |
+| `config_read_error` | the file cannot be opened, or the namelist cannot be read (no `&pulse_config` group, syntax error, unknown variable, wrong type) |
 | `unknown_profile` | `profile_id` is not one of §4 |
 | `profile_version_mismatch` | `profile_version` is not the version of `profile_id` in §4 |
-| `invalid_parameter` | a constraint of §5 fails (the detail names the variable) |
-| `component_guard_failed` | a component returned `guard_pass` false during the run |
+| `invalid_parameter` | a constraint of §5 fails (the detail names the first failing variable) |
+| `component_guard_failed` | a component returned `guard_pass` false (at initialization or during the run, §7) |
 | `output_error` | a NetCDF call failed |
 
 On success the exit status is `0` and nothing is written to standard error.
@@ -137,4 +146,4 @@ On success the exit status is `0` and nothing is written to standard error.
 - Forbid writing the initial state or any record other than those of §8.
 
 ## 11. Tests reference
-`tests.md` in this directory, `test_profile_version` `0.3.0`; its cases are the namelist files under `cases/` and its expected values are under `golden/`.
+`tests.md` in this directory, `test_profile_version` `0.4.0`; its cases are the namelist files under `cases/` and its expected values are under `golden/`.
