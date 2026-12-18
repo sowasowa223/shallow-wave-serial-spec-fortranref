@@ -4,8 +4,8 @@
 
 ## 0. メタ情報
 - `test_profile_id`: `pulse_l1`
-- `test_profile_version`: `0.4.0`
-- `spec_ref`: `pulse` `0.4.0`
+- `test_profile_version`: `0.4.1`
+- `spec_ref`: `pulse` `0.4.1`
 
 ## 1. 目的
 組み立てた実行ファイルを検証する:静止状態、手で確認できるほど小さな値に対するステップの構成、独立した参照実装と比較する非正方格子上の複数ステップの積分、600 ステップの基準設定、出力ファイルの形式、プロファイルの選択、および §9 のすべてのエラー。部品のテスト(`spec/component/**/tests.md`)も実行する。本テスト群はそれらを繰り返さない。
@@ -13,7 +13,7 @@
 プロファイル:*プロファイルごと* と記したテストは、pulse §4 のすべてのプロファイル(`centered2_euler` のみ)について実行する。
 
 ## 2. 事例
-すべての事例は [cases/](cases/) 以下の namelist ファイルである。実行は空の作業ディレクトリでの `pulse cases/<file>` であり、`output_path` はそのディレクトリからの相対パスである。期待値(`golden/` 以下のファイルと `p_tiny_pass` に印字した値)は、Fortran 参照実装 `tools/reference_fortran/` によって生成する。これは問題仕様 §1 にいう以前の社内モデルを、この仕様の設定に合わせたものである(`spec/CONVENTIONS.md` §6)。以下の許容差はこの選択に依存しない。Fortran 参照実装と Python 参照実装 `tools/reference/swm_reference.py` は、すべての事例で絶対値 `1e-16` 程度まで一致する。
+すべての事例は [cases/](cases/) 以下の namelist ファイルである。以下、`<cases>` はそのディレクトリの絶対パスを表す。事例 `<file>` の実行は、空の作業ディレクトリで起動する `pulse <cases>/<file>` であり、すべての事例が相対パスで与える `output_path` は、その作業ディレクトリを基準に解決する。[pulse.nml](pulse.nml) による実行も同様にその絶対パスを渡す。事例ファイルはその場所のまま読み、作業ディレクトリには複写しない。期待値(`golden/` 以下のファイルと `p_tiny_pass` に印字した値)は、Fortran 参照実装 `tools/reference_fortran/` によって生成する。これは問題仕様 §1 にいう以前の社内モデルを、この仕様の設定に合わせたものである(`spec/CONVENTIONS.md` §6)。以下の許容差はこの選択に依存しない。Fortran 参照実装と Python 参照実装 `tools/reference/swm_reference.py` は、すべての事例で絶対値 `1e-16` 程度まで一致する。
 
 | 事例ファイル | プロファイル | 格子 | ステップ数 | §5 の既定値との違い |
 |---|---|---|---|---|
@@ -107,14 +107,14 @@ Record 2 (time = 2400.0 s):
 <!-- END GENERATED: pulse_tiny_inline -->
 - `p_mid_pass`(*プロファイルごと*、`mid_<profile>.nml`):終了ステータス 0。レコードは十二個。すべての値が有限である。レコード 1、6 および 12 が `golden/mid_<profile>.csv` に要素ごとに一致する。すべてのレコードについて、`h`、`u`、`v`、`s` のそれぞれの `max |q|` と `sqrt(mean(q²))` が、`rtol = 1e-9`、および上に定めたその変数の `atol`(`h` について `1e-13`、`u`、`v` について `1e-14`、`s` について `1e-20`)で `golden/mid_<profile>_summary.csv` に一致する。要約量はその変数と同じ単位を持つので、その変数の `atol` を用いる。これにより、レコード 1 の `s` を吸収する。これは厳密な算術では 0 であり(静止状態からの 1 ステップは渦なしの速度を与える)、`1e-25` 程度の丸め誤差のみを含む。
 - `p_base_pass`(*プロファイルごと*、`base_<profile>.nml`。`centered2_euler` については引数なし、および `pulse.nml` でも実行する):終了ステータス 0。レコードは 600 個。`time(n) = n × 1200.0` が厳密に成り立つ。すべての値が有限である。レコード 1、100、200、300、400、500、600 における要約量が、`rtol = 1e-8`、および `p_mid_pass` と同じ各変数の `atol` で `golden/base_<profile>_summary.csv` に一致する。`centered2_euler` の三つの基準設定の実行は、バイト単位で同一のファイルを生成する。
-- `p_netcdf_format_pass`(`tiny_centered2_euler.nml`):ファイルは NetCDF classic(CDF-1)である。その次元、変数、型、`units` および `long_name` 属性は、まさに §8 のものである(他の変数、次元、変数属性はない)。`time` は無制限次元である。`x = [0, 100000, 200000, 300000]` および `y = [0, 150000, 300000]` が厳密に成り立つ。大域属性はまさに §8 のものであり、`problem_id = "pulse"`、`problem_version = "0.4.0"`、`centered2_euler` のプロファイルと部品の ID、その他すべての版が `"0.2.0"`、数値属性は実際に用いた値に等しい:namelist ファイルの値、またはファイルが設定しない変数については §5 の既定値。
+- `p_netcdf_format_pass`(`tiny_centered2_euler.nml`):ファイルは NetCDF classic(CDF-1)である。その次元、変数、型、`units` および `long_name` 属性は、まさに §8 のものである(他の変数、次元、変数属性はない)。`time` は無制限次元である。`x = [0, 100000, 200000, 300000]` および `y = [0, 150000, 300000]` が厳密に成り立つ。大域属性はまさに §8 のものであり、`problem_id = "pulse"`、`problem_version = "0.4.1"`、`centered2_euler` のプロファイルと部品の ID、その他すべての版が `"0.2.0"`、数値属性は実際に用いた値に等しい:namelist ファイルの値、またはファイルが設定しない変数については §5 の既定値。
 - `p_selection_pass`(*プロファイルごと*、`tiny_<profile>.nml`):大域属性 `profile_id`、`space_id`、`time_id` がプロファイルとその `deps.yaml` の部品を示す。すべての部品の版属性が、プロファイルの `deps.yaml` および `pulse/deps.yaml` の制約を満たす。
 - `p_errors_xfail`:以下の各実行は、0 でない終了ステータスで終了し、示したコードで 1 行 `pulse: error: <code>: ...` を標準エラーに書き出し、その `output_path` にファイルを残さない。実行の作業ディレクトリは空のままである(これは `output_path` をもたない `config_not_found` も含む)。
 
   | 入力 | コード |
   |---|---|
-  | `pulse cases/tiny_centered2_euler.nml extra` | `usage` |
-  | `pulse cases/does_not_exist.nml` | `config_not_found` |
+  | `pulse <cases>/tiny_centered2_euler.nml extra` | `usage` |
+  | `pulse <cases>/does_not_exist.nml` | `config_not_found` |
   | `errors/read_error.nml`, `errors/no_group.nml` | `config_read_error` |
   | `errors/unknown_profile.nml` | `unknown_profile` |
   | `errors/version_mismatch.nml` | `profile_version_mismatch` |

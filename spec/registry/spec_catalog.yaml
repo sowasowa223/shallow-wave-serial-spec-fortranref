@@ -1,5 +1,5 @@
-catalog_version: "0.4.0"
-updated_at: "2026-12-17"
+catalog_version: "0.4.1"
+updated_at: "2026-12-18"
 conventions: spec/CONVENTIONS.md
 specs:
   - spec_kind: component
@@ -45,7 +45,7 @@ specs:
     deps_path: spec/profile/dynamics/shallow_water/centered2_euler/deps.yaml
   - spec_kind: problem
     spec_id: pulse
-    spec_version: "0.4.0"
+    spec_version: "0.4.1"
     status: controlled_draft
     controlled_spec_path: spec/problem/shallow_water/pulse/controlled_spec.md
     tests_path: spec/problem/shallow_water/pulse/tests.md

@@ -4,7 +4,7 @@
 
 ## 0. メタ情報
 - `spec_id`: `pulse`
-- `spec_version`: `0.4.0`
+- `spec_version`: `0.4.1`
 - `status`: `controlled_draft`
 - `spec_kind`: `problem`
 - `domain`: `dynamics`
@@ -146,4 +146,4 @@ $$
 - 初期状態、および §8 のもの以外のレコードを書き出すことを禁止する。
 
 ## 11. テストの参照
-このディレクトリの `tests.md`、`test_profile_version` `0.4.0`。その事例は `cases/` 以下の namelist ファイルであり、期待値は `golden/` 以下にある。
+このディレクトリの `tests.md`、`test_profile_version` `0.4.1`。その事例は `cases/` 以下の namelist ファイルであり、期待値は `golden/` 以下にある。

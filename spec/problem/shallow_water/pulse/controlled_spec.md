@@ -4,7 +4,7 @@
 
 ## 0. Meta information
 - `spec_id`: `pulse`
-- `spec_version`: `0.4.0`
+- `spec_version`: `0.4.1`
 - `status`: `controlled_draft`
 - `spec_kind`: `problem`
 - `domain`: `dynamics`
@@ -146,4 +146,4 @@ On success the exit status is `0` and nothing is written to standard error.
 - Forbid writing the initial state or any record other than those of §8.
 
 ## 11. Tests reference
-`tests.md` in this directory, `test_profile_version` `0.4.0`; its cases are the namelist files under `cases/` and its expected values are under `golden/`.
+`tests.md` in this directory, `test_profile_version` `0.4.1`; its cases are the namelist files under `cases/` and its expected values are under `golden/`.

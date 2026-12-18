@@ -4,8 +4,8 @@
 
 ## 0. Meta information
 - `test_profile_id`: `pulse_l1`
-- `test_profile_version`: `0.4.0`
-- `spec_ref`: `pulse` `0.4.0`
+- `test_profile_version`: `0.4.1`
+- `spec_ref`: `pulse` `0.4.1`
 
 ## 1. Purpose
 Verify the assembled executable: rest state, step composition against values small enough to check by hand, a multi-step integration on a non-square grid compared with the independent reference, the 600-step baseline, the output file format, profile selection and every error of §9. The component tests (`spec/component/**/tests.md`) are run as well; this suite does not repeat them.
@@ -13,7 +13,7 @@ Verify the assembled executable: rest state, step composition against values sma
 Profiles: each test marked *per profile* is run for every profile of pulse §4 (only `centered2_euler`).
 
 ## 2. Cases
-Every case is a namelist file under [cases/](cases/); a run is `pulse cases/<file>` in an empty working directory, and `output_path` is relative to it. The expected values (the files under `golden/` and the values printed under `p_tiny_pass`) are produced by the Fortran reference `tools/reference_fortran/`, the earlier in-house model of §1 of the problem spec adapted to the settings of this spec (`spec/CONVENTIONS.md` §6). The tolerances below do not depend on this choice: the Fortran reference and the Python reference `tools/reference/swm_reference.py` agree to about `1e-16` absolute on every case.
+Every case is a namelist file under [cases/](cases/). Below, `<cases>` stands for the absolute path of that directory: a run of the case `<file>` is `pulse <cases>/<file>`, started in an empty working directory, and `output_path`, which every case gives as a relative path, is resolved against that working directory. A run with [pulse.nml](pulse.nml) likewise passes its absolute path. The case files are read where they are and are not copied into the working directory. The expected values (the files under `golden/` and the values printed under `p_tiny_pass`) are produced by the Fortran reference `tools/reference_fortran/`, the earlier in-house model of §1 of the problem spec adapted to the settings of this spec (`spec/CONVENTIONS.md` §6). The tolerances below do not depend on this choice: the Fortran reference and the Python reference `tools/reference/swm_reference.py` agree to about `1e-16` absolute on every case.
 
 | case file | profile | grid | steps | differs from the defaults of §5 by |
 |---|---|---|---|---|
@@ -107,14 +107,14 @@ Record 2 (time = 2400.0 s):
 <!-- END GENERATED: pulse_tiny_inline -->
 - `p_mid_pass` (*per profile*, `mid_<profile>.nml`): exit status 0; twelve records; every value is finite; records 1, 6 and 12 match `golden/mid_<profile>.csv` element by element; for every record, `max |q|` and `sqrt(mean(q²))` of each of `h`, `u`, `v`, `s` match `golden/mid_<profile>_summary.csv` with `rtol = 1e-9` and the `atol` of that variable stated above (`1e-13` for `h`, `1e-14` for `u`, `v`, `1e-20` for `s`). A summary has the unit of its variable and takes that variable's `atol`; this absorbs `s` at record 1, which is zero in exact arithmetic (one step from rest gives a curl-free velocity) and holds only rounding noise of order `1e-25`.
 - `p_base_pass` (*per profile*, `base_<profile>.nml`; for `centered2_euler` also with no argument and with `pulse.nml`): exit status 0; 600 records; `time(n) = n × 1200.0` exactly; every value is finite; at records 1, 100, 200, 300, 400, 500, 600 the summaries match `golden/base_<profile>_summary.csv` with `rtol = 1e-8` and the `atol` of each variable as in `p_mid_pass`. The three baseline runs of `centered2_euler` give byte-for-byte identical files.
-- `p_netcdf_format_pass` (`tiny_centered2_euler.nml`): the file is NetCDF classic (CDF-1); its dimensions, variables, types, `units` and `long_name` attributes are exactly those of §8 (no other variable, dimension or variable attribute); `time` is the unlimited dimension; `x = [0, 100000, 200000, 300000]` and `y = [0, 150000, 300000]` exactly; the global attributes are exactly those of §8, with `problem_id = "pulse"`, `problem_version = "0.4.0"`, the profile and component IDs of `centered2_euler`, every other version `"0.2.0"`, and the numeric attributes equal to the values in effect: the value in the namelist file, or the default of §5 for a variable the file does not set.
+- `p_netcdf_format_pass` (`tiny_centered2_euler.nml`): the file is NetCDF classic (CDF-1); its dimensions, variables, types, `units` and `long_name` attributes are exactly those of §8 (no other variable, dimension or variable attribute); `time` is the unlimited dimension; `x = [0, 100000, 200000, 300000]` and `y = [0, 150000, 300000]` exactly; the global attributes are exactly those of §8, with `problem_id = "pulse"`, `problem_version = "0.4.1"`, the profile and component IDs of `centered2_euler`, every other version `"0.2.0"`, and the numeric attributes equal to the values in effect: the value in the namelist file, or the default of §5 for a variable the file does not set.
 - `p_selection_pass` (*per profile*, `tiny_<profile>.nml`): the global attributes `profile_id`, `space_id`, `time_id` name the profile and the components of its `deps.yaml`; every component version attribute satisfies the constraint of the profile's `deps.yaml` and of `pulse/deps.yaml`.
 - `p_errors_xfail`: each run below ends with a nonzero exit status, writes the single line `pulse: error: <code>: ...` to standard error with the code shown, and leaves no file at its `output_path`; the working directory of the run stays empty (this also covers `config_not_found`, which has no `output_path`).
 
   | input | code |
   |---|---|
-  | `pulse cases/tiny_centered2_euler.nml extra` | `usage` |
-  | `pulse cases/does_not_exist.nml` | `config_not_found` |
+  | `pulse <cases>/tiny_centered2_euler.nml extra` | `usage` |
+  | `pulse <cases>/does_not_exist.nml` | `config_not_found` |
   | `errors/read_error.nml`, `errors/no_group.nml` | `config_read_error` |
   | `errors/unknown_profile.nml` | `unknown_profile` |
   | `errors/version_mismatch.nml` | `profile_version_mismatch` |
